@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#040404">
+<title>JB store | Tenis y ropa</title>
+<meta name="description" content="Catálogo de tenis y ropa de JB store. Elige tu producto y pide por WhatsApp.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👟</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --canvas:#f6f5f2; --ink:#000; --carbon:#040404; --hair:#e4e2dc; --muted:#6b6862; --muted-dark:#a9a9a9; --gold:#c4a06a; --link:#7d5f30;
+  --g15:15px; --g22:22px; --g33:33px; --g66:66px;
+  --font:'Inter',ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0}
+html{scroll-behavior:smooth}
+body{background:var(--canvas);color:var(--ink);font-family:var(--font);font-weight:300;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 var(--g22)}
+
+/* nav */
+header{background:var(--carbon);color:var(--canvas);border-bottom:1px solid #2a2a2a}
+.nav{display:flex;align-items:center;justify-content:space-between;height:66px}
+.logo{display:flex;align-items:baseline;gap:12px}
+.logo b{font-weight:300;font-size:30px;color:var(--gold);letter-spacing:.02em}
+.logo span{font-size:13px;font-weight:300;letter-spacing:.42em;color:var(--muted-dark)}
+.nav-links{display:flex;gap:var(--g22);font-size:13px}
+.nav-links{color:var(--muted-dark)}
+.nav-links a:hover{color:var(--gold)}
+.link:hover{text-decoration:underline}
+
+/* hero */
+.hero{background:var(--carbon);color:var(--canvas)}
+.hero-in{display:grid;grid-template-columns:1.1fr 1fr;gap:var(--g33);align-items:center;min-height:560px;padding:var(--g66) var(--g22)}
+.hero h1{font-size:clamp(34px,5.4vw,40px);font-weight:300;line-height:1.11;max-width:15ch}
+.hero p{margin-top:var(--g22);color:var(--muted-dark);font-size:15px;max-width:38ch}
+.btn{display:inline-block;margin-top:var(--g33);background:var(--gold);color:var(--carbon);padding:11px 22px;font-size:13px;font-weight:400;border:1px solid var(--gold);transition:background .15s,color .15s}
+.btn:hover{background:transparent;color:var(--gold)}
+.hero-logo{max-width:520px;width:100%;justify-self:end}
+.hero-logo img{width:100%;height:auto;display:block;mix-blend-mode:lighten;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(closest-side,#000 82%,transparent 100%)}
+
+/* catalog */
+.catalog{padding:var(--g66) 0}
+.bar{display:flex;flex-wrap:wrap;gap:var(--g15);align-items:center;justify-content:space-between;border-top:2px solid var(--gold);border-bottom:1px solid var(--hair);padding:var(--g15) 0}
+.filters{display:flex;gap:var(--g22);flex-wrap:wrap}
+.filters button{background:none;border:0;border-bottom:1px solid transparent;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;padding:2px 0}
+.filters button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--gold)}
+.filters button:hover{color:var(--ink)}
+.search{border:1px solid var(--hair);background:#fff;padding:8px 12px;font:inherit;font-size:14px;width:min(100%,260px)}
+.count{font-size:13px;color:var(--muted);padding:var(--g15) 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.card{display:flex;flex-direction:column;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);padding-bottom:var(--g22)}
+.card:nth-child(3n){border-right:0}
+.thumb{aspect-ratio:1;background:#fff;overflow:hidden;display:block}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.card:hover .thumb img{transform:scale(1.03)}
+.ph{display:grid;place-items:center;height:100%;font-size:40px;font-weight:100;color:var(--muted-dark)}
+.info{display:flex;justify-content:space-between;gap:var(--g15);padding:var(--g15) var(--g15) 0}
+.name{font-size:14px;font-weight:400}
+.cat{font-size:13px;color:var(--muted)}
+.price{font-size:14px;white-space:nowrap}
+.link{display:inline-block;margin:6px var(--g15) 0;color:var(--link);font-size:13px;font-weight:400}
+.empty{padding:var(--g66) 0;color:var(--muted)}
+
+/* how */
+.how{background:var(--carbon);color:var(--canvas);padding:var(--g66) 0}
+.how-in{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--g33)}
+.how h2{font-size:24px;font-weight:300;line-height:1.15;margin-bottom:10px;color:var(--gold)}
+.how p{color:var(--muted-dark);max-width:34ch}
+
+footer{background:var(--carbon);color:var(--canvas);border-top:1px solid #2a2a2a;padding:var(--g33) 0;font-size:13px}
+.foot{display:flex;flex-wrap:wrap;gap:var(--g22);justify-content:space-between;color:var(--muted-dark)}
+.foot a:hover{color:var(--gold)}
+
+/* wa float */
+.wa{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--gold);color:var(--carbon);padding:12px 18px;font-size:13px;font-weight:400;z-index:5;border:1px solid var(--carbon)}
+.wa:hover{background:var(--carbon);color:var(--gold);border-color:var(--gold)}
+
+@media (max-width:860px){
+  .hero-in{grid-template-columns:1fr;min-height:0;padding:var(--g33) var(--g22) var(--g66)}
+  .hero-logo{justify-self:center;max-width:380px}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .card:nth-child(3n){border-right:1px solid var(--hair)}
+  .card:nth-child(2n){border-right:0}
+  .how-in{grid-template-columns:1fr}
+  .nav-links{gap:var(--g15)}
+  .nav-links a:nth-child(2){display:none}
+  .logo span{letter-spacing:.3em}
+  .logo b{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#" aria-label="JB store"><b>JB</b><span>STORE</span></a>
+    <nav class="nav-links" aria-label="Principal">
+      <a href="#catalogo">catálogo</a>
+      <a href="#como-comprar">cómo comprar</a>
+      <a href="#" data-wa>whatsapp</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-in">
+    <div>
+      <h1>Ropa, tenis y estilo. Pídelos por WhatsApp.</h1>
+      <p>Elige lo que te guste, toca el botón y te respondemos con tallas, colores y formas de entrega.</p>
+      <a class="btn" href="#catalogo">Ver catálogo</a>
+    </div>
+    <div class="hero-logo">
+      <img src="img/logo.jpg" alt="JB store: ropa, tenis, estilo" width="900" height="844">
+    </div>
+  </div>
+</section>
+
+<main class="catalog" id="catalogo">
+  <div class="wrap">
+    <div class="bar">
+      <div class="filters" id="filters" role="group" aria-label="Filtrar por categoría"></div>
+      <input class="search" id="q" type="search" placeholder="Buscar producto" aria-label="Buscar producto">
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>No encontramos productos con esa búsqueda.</p>
+  </div>
+</main>
+
+<section class="how" id="como-comprar">
+  <div class="wrap how-in">
+    <div><h2>Elige</h2><p>Busca en el catálogo por categoría o por nombre.</p></div>
+    <div><h2>Escríbenos</h2><p>Cada botón abre WhatsApp con el producto ya escrito en el mensaje.</p></div>
+    <div><h2>Recibe</h2><p>Confirmamos talla, pago y entrega por el mismo chat.</p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="yr"></span> JB store</span>
+    <a href="#" data-wa>Escríbenos por WhatsApp</a>
+  </div>
+</footer>
+
+<a class="wa" href="#" data-wa>Pedir por WhatsApp</a>
+
+<script>
+/* ===== CONFIGURACIÓN: edita solo esta sección ===== */
+const WHATSAPP = "50497714366";
+const CDN = "https://d1b50uin55dq3m.cloudfront.net/";
+/* En producción cambia "img" por la ruta local WebP, p. ej. "img/camisa-dior.webp" */
+const PRODUCTOS = [
+  {n:"Camisa Dior", p:2100, c:"Ropa", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6IjA1MzUzOGNkLTI4MDUtNDk2YS1iYzg0LTRkMmNlYjczMzQ1ZCIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
+  {n:"Cloud 6 black white", p:3250, c:"Tenis", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6ImExYmIwZTQ5LTcxZGMtNGI5NS1hNzkxLTE1NTBkNGI0MTk2OSIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
+  {n:"New Balance 9060 cream", p:3300, c:"Tenis", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6IjcwZTM0NTQ3LWIyZDgtNGY2OS05YjNkLTBhYjBmODkxY2JiYSIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
+  {n:"Camisa Moncler white", p:2100, c:"Ropa", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6IjQxNTU4ZDE3LTA2ZGYtNDYwZC05OWIzLTQzOWU0YjZiZmQxNiIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
+  {n:"Mind 001 blue", p:3000, c:"Tenis", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6ImI3MzgwMTNhLTAwOGMtNDBhYS1iOGFiLTc5MWRmYzM5NTE0NSIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
+  {n:"Cloudtilt white", p:3500, c:"Tenis", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6ImM0ZWZhYWZjLTRiYjUtNDdkYS1hYjVjLWM5YzM1NjczOTkzZCIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
+  {n:"Camisas de Brasil", p:1200, c:"Ropa", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6IjVhNjA3NDVjLTM0YzktNDBjZC05NzQ3LWIwOTkzYjgwYmZiOSIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
+  {n:"P-6000 silver", p:3300, c:"Tenis", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6IjM4NjUyMzJiLWY1MmUtNGIwNy1hODk3LTM5YmExNGUzZjU3MSIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
+  {n:"Suéter Tommy", p:2100, c:"Ropa", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6ImEyYTE0OGMzLTlmYmItNDUyYi1iOGQ4LTZkNDgwOGY3NTdhNyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
+  {n:"Samba Jane cream", p:3150, c:"Tenis", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6IjQ3OGZmYmY2LTJiOWYtNDQ2NC04MTA1LTljYjc0ZDEyZWEzNyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
+  {n:"Samba Jane black", p:3150, c:"Tenis", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6Ijg5MzQ2YjNmLTU5YzUtNDQzOS04MjkyLWEzZDU5MDE4NThmMiIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
+  {n:"Adidas clásica black", p:950, c:"Tenis", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6ImE3OTk3ZDNkLWMzMDgtNDI3MS1iYTNiLTM4NGFiYzY1YzUyZSIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="}
+];
+/* ================================================== */
+
+const $ = s => document.querySelector(s);
+const money = v => "L " + v.toLocaleString("es-HN");
+const wa = t => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+let cat = "Todo", term = "";
+const cats = ["Todo", ...new Set(PRODUCTOS.map(p => p.c))];
+
+function msg(p){ return `Hola, me interesa: ${p.n} (${money(p.p)}). ¿Está disponible? Mi talla es: `; }
+
+function render(){
+  const list = PRODUCTOS.filter(p => (cat === "Todo" || p.c === cat) && norm(p.n).includes(norm(term)));
+  $("#grid").innerHTML = list.map(p => `
+    <article class="card">
+      <a class="thumb" href="${wa(msg(p))}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        <img src="${p.img}" alt="${esc(p.n)}" loading="lazy" width="400" height="400" onerror="this.parentNode.innerHTML='<div class=ph>${esc(p.n[0])}</div>'">
+      </a>
+      <div class="info">
+        <div><div class="name">${esc(p.n)}</div><div class="cat">${esc(p.c)}</div></div>
+        <div class="price">${money(p.p)}</div>
+      </div>
+      <a class="link" href="${wa(msg(p))}" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+    </article>`).join("");
+  $("#count").textContent = `${list.length} ${list.length === 1 ? "producto" : "productos"}`;
+  $("#empty").hidden = list.length > 0;
+}
+
+$("#filters").innerHTML = cats.map(c => `<button type="button" aria-pressed="${c === cat}">${c}</button>`).join("");
+$("#filters").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  cat = b.textContent;
+  [...$("#filters").children].forEach(x => x.setAttribute("aria-pressed", x === b));
+  render();
+});
+$("#q").addEventListener("input", e => { term = e.target.value; render(); });
+
+document.querySelectorAll("[data-wa]").forEach(a => { a.href = wa("Hola, quiero ver el catálogo de JB store."); a.target = "_blank"; a.rel = "noopener"; });
+$("#yr").textContent = new Date().getFullYear();
+render();
+</script>
+</body>
+</html>
