@@ -46,26 +46,31 @@ header{background:var(--carbon);color:var(--canvas);border-bottom:1px solid #2a2
 
 /* catalog */
 .catalog{padding:var(--g66) 0}
-.bar{display:flex;flex-wrap:wrap;gap:var(--g15);align-items:center;justify-content:space-between;border-top:2px solid var(--gold);border-bottom:1px solid var(--hair);padding:var(--g15) 0}
+.bar{display:flex;flex-wrap:wrap;gap:var(--g15) var(--g22);align-items:center;border-top:2px solid var(--gold);border-bottom:1px solid var(--hair);padding:var(--g15) 0}
 .filters{display:flex;gap:var(--g22);flex-wrap:wrap}
 .filters button{background:none;border:0;border-bottom:1px solid transparent;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;padding:2px 0}
 .filters button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--gold)}
 .filters button:hover{color:var(--ink)}
-.search{border:1px solid var(--hair);background:#fff;padding:8px 12px;font:inherit;font-size:14px;width:min(100%,260px)}
+#gens{padding-left:var(--g22);border-left:1px solid var(--hair)}
+.search{margin-left:auto;border:1px solid var(--hair);background:#fff;padding:8px 12px;font:inherit;font-size:14px;width:min(100%,240px)}
 .count{font-size:13px;color:var(--muted);padding:var(--g15) 0}
-.grid{display:grid;grid-template-columns:repeat(3,1fr)}
-.card{display:flex;flex-direction:column;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);padding-bottom:var(--g22)}
-.card:nth-child(3n){border-right:0}
-.thumb{aspect-ratio:1;background:#fff;overflow:hidden;display:block}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--hair);border-bottom:1px solid var(--hair)}
+.card{background:var(--canvas);display:flex;flex-direction:column;padding-bottom:var(--g22)}
+.thumb{aspect-ratio:4/5;background:#fff;overflow:hidden;display:block}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
 .card:hover .thumb img{transform:scale(1.03)}
-.ph{display:grid;place-items:center;height:100%;font-size:40px;font-weight:100;color:var(--muted-dark)}
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;background:var(--carbon);color:var(--gold)}
+.ph b{font-weight:200;font-size:54px;letter-spacing:.04em;line-height:1}
+.ph span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted-dark)}
 .info{display:flex;justify-content:space-between;gap:var(--g15);padding:var(--g15) var(--g15) 0}
-.name{font-size:14px;font-weight:400}
+.name{font-size:14px;font-weight:400;line-height:1.35}
 .cat{font-size:13px;color:var(--muted)}
 .price{font-size:14px;white-space:nowrap}
 .link{display:inline-block;margin:6px var(--g15) 0;color:var(--link);font-size:13px;font-weight:400}
+.more{display:block;margin:var(--g33) auto 0;background:none;border:1px solid var(--ink);padding:12px 28px;font:inherit;font-size:13px;font-weight:400;cursor:pointer;transition:background .15s,color .15s}
+.more:hover{background:var(--ink);color:var(--canvas)}
 .empty{padding:var(--g66) 0;color:var(--muted)}
+@media (max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}}
 
 /* how */
 .how{background:var(--carbon);color:var(--canvas);padding:var(--g66) 0}
@@ -85,8 +90,12 @@ footer{background:var(--carbon);color:var(--canvas);border-top:1px solid #2a2a2a
   .hero-in{grid-template-columns:1fr;min-height:0;padding:var(--g33) var(--g22) var(--g66)}
   .hero-logo{justify-self:center;max-width:380px}
   .grid{grid-template-columns:repeat(2,1fr)}
-  .card:nth-child(3n){border-right:1px solid var(--hair)}
-  .card:nth-child(2n){border-right:0}
+  #gens{padding-left:0;border-left:0}
+  .info{flex-direction:column;gap:2px;padding:12px 12px 0}
+  .link{margin:6px 12px 0}
+  .ph b{font-size:44px}
+  .ph span{font-size:10px;letter-spacing:.14em}
+  .search{margin-left:0;width:100%}
   .how-in{grid-template-columns:1fr}
   .nav-links{gap:var(--g15)}
   .nav-links a:nth-child(2){display:none}
@@ -126,11 +135,13 @@ footer{background:var(--carbon);color:var(--canvas);border-top:1px solid #2a2a2a
   <div class="wrap">
     <div class="bar">
       <div class="filters" id="filters" role="group" aria-label="Filtrar por categoría"></div>
+      <div class="filters" id="gens" role="group" aria-label="Filtrar por género"></div>
       <input class="search" id="q" type="search" placeholder="Buscar producto" aria-label="Buscar producto">
     </div>
     <p class="count" id="count" aria-live="polite"></p>
     <div class="grid" id="grid"></div>
     <p class="empty" id="empty" hidden>No encontramos productos con esa búsqueda.</p>
+    <button class="more" id="more" type="button" hidden></button>
   </div>
 </main>
 
@@ -154,21 +165,43 @@ footer{background:var(--carbon);color:var(--canvas);border-top:1px solid #2a2a2a
 <script>
 /* ===== CONFIGURACIÓN: edita solo esta sección ===== */
 const WHATSAPP = "50497714366";
-const CDN = "https://d1b50uin55dq3m.cloudfront.net/";
-/* En producción cambia "img" por la ruta local WebP, p. ej. "img/camisa-dior.webp" */
+/* Cuando estén las fotos, ponlas en img/p/ con el nombre de la columna "archivo_foto" de productos.csv
+   (por ejemplo img/p/samba-jane-blue.webp) y cambia FOTOS a "img/p/". Mientras esté vacío se muestra "Foto próximamente".
+   Para un producto con otra ruta, agrégale  img:"ruta/archivo.webp". */
+const FOTOS = "";
+const POR_PAGINA = 12;
+/* g: d = dama, c = caballero, dc = ambos. t = tallas. */
 const PRODUCTOS = [
-  {n:"Camisa Dior", p:2100, c:"Ropa", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6IjA1MzUzOGNkLTI4MDUtNDk2YS1iYzg0LTRkMmNlYjczMzQ1ZCIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
-  {n:"Cloud 6 black white", p:3250, c:"Tenis", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6ImExYmIwZTQ5LTcxZGMtNGI5NS1hNzkxLTE1NTBkNGI0MTk2OSIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
-  {n:"New Balance 9060 cream", p:3300, c:"Tenis", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6IjcwZTM0NTQ3LWIyZDgtNGY2OS05YjNkLTBhYjBmODkxY2JiYSIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
-  {n:"Camisa Moncler white", p:2100, c:"Ropa", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6IjQxNTU4ZDE3LTA2ZGYtNDYwZC05OWIzLTQzOWU0YjZiZmQxNiIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
-  {n:"Mind 001 blue", p:3000, c:"Tenis", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6ImI3MzgwMTNhLTAwOGMtNDBhYS1iOGFiLTc5MWRmYzM5NTE0NSIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
-  {n:"Cloudtilt white", p:3500, c:"Tenis", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6ImM0ZWZhYWZjLTRiYjUtNDdkYS1hYjVjLWM5YzM1NjczOTkzZCIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
-  {n:"Camisas de Brasil", p:1200, c:"Ropa", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6IjVhNjA3NDVjLTM0YzktNDBjZC05NzQ3LWIwOTkzYjgwYmZiOSIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
-  {n:"P-6000 silver", p:3300, c:"Tenis", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6IjM4NjUyMzJiLWY1MmUtNGIwNy1hODk3LTM5YmExNGUzZjU3MSIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
-  {n:"Suéter Tommy", p:2100, c:"Ropa", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6ImEyYTE0OGMzLTlmYmItNDUyYi1iOGQ4LTZkNDgwOGY3NTdhNyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
-  {n:"Samba Jane cream", p:3150, c:"Tenis", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6IjQ3OGZmYmY2LTJiOWYtNDQ2NC04MTA1LTljYjc0ZDEyZWEzNyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
-  {n:"Samba Jane black", p:3150, c:"Tenis", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6Ijg5MzQ2YjNmLTU5YzUtNDQzOS04MjkyLWEzZDU5MDE4NThmMiIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="},
-  {n:"Adidas clásica black", p:950, c:"Tenis", img:CDN+"eyJidWNrZXQiOiJ3YTEweC52MiIsImtleSI6ImE3OTk3ZDNkLWMzMDgtNDI3MS1iYTNiLTM4NGFiYzY1YzUyZSIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MzYyLCJoZWlnaHQiOjM2MiwiZml0IjoiY292ZXIifSwicm90YXRlIjpudWxsfX0="}
+  {n:"Nike Air Force 1 Low Foamposite", p:3200, c:"Tenis", g:"c", t:"7–11"},
+  {n:"Air Force 1 Clásica White", p:3200, c:"Tenis", g:"dc", t:"5.5–11"},
+  {n:"Nike Air Force 1 Low ’07 Sail / Cool Grey", p:3200, c:"Tenis", g:"c", t:"7–11"},
+  {n:"Samba Jane Blue", p:3100, c:"Tenis", g:"d", t:"5–9.5"},
+  {n:"Nike V2K Run Mink Brown", p:3500, c:"Tenis", g:"d", t:"5–9.5"},
+  {n:"New Balance 9060 Cream", p:3300, c:"Tenis", g:"dc", t:"5–11"},
+  {n:"Onitsuka Tiger", p:3350, c:"Tenis", g:"d", t:"5–9.5"},
+  {n:"Birkenstock Beige", p:3800, c:"Sandalias", g:"c", t:"7–11"},
+  {n:"Samba Jane Brown", p:3100, c:"Tenis", g:"d", t:"5–9.5"},
+  {n:"Birkenstock Brown", p:3800, c:"Sandalias", g:"c", t:"7–11"},
+  {n:"Camisa Ami Blue", p:1200, c:"Ropa", g:"", t:""},
+  {n:"Nike V5 RNR", p:3400, c:"Tenis", g:"c", t:"7–11"},
+  {n:"Travis Scott Medium Olive", p:4200, c:"Tenis", g:"c", t:"7–11"},
+  {n:"Travis Scott Fragment", p:4200, c:"Tenis", g:"c", t:"7–11"},
+  {n:"New Balance 993 Suede", p:3400, c:"Tenis", g:"c", t:"7–11"},
+  {n:"Nike Air Force 1 Low ’07 LV8 Black Iron Grey", p:3200, c:"Tenis", g:"c", t:"7–11"},
+  {n:"Nike Air Force 1 Low ’07 Valentine’s Day", p:3200, c:"Tenis", g:"d", t:"5–9.5"},
+  {n:"Nike Vomero Plus", p:3800, c:"Tenis", g:"dc", t:"5–11"},
+  {n:"Salomon Black/Silver", p:3800, c:"Tenis", g:"dc", t:"5–11"},
+  {n:"Salomon White", p:3800, c:"Tenis", g:"dc", t:"5–11"},
+  {n:"Camisa Ami Black", p:1200, c:"Ropa", g:"", t:"S–XL"},
+  {n:"Lacoste Clásica Juvenil", p:1200, c:"Ropa", g:"", t:"S–XL"},
+  {n:"Camisa Ami Black Black", p:1200, c:"Ropa", g:"", t:"S–XL"},
+  {n:"Samba Jane Black", p:3200, c:"Tenis", g:"d", t:"5–9.5"},
+  {n:"P-6000 Silver", p:3300, c:"Tenis", g:"c", t:"7–11"},
+  {n:"Cloudtilt White", p:3400, c:"Tenis", g:"dc", t:"5–11"},
+  {n:"Samba Jane Pink", p:3100, c:"Tenis", g:"d", t:"5–9.5"},
+  {n:"Sandalias Tory Burch", p:4200, c:"Sandalias", g:"d", t:"5–9.5"},
+  {n:"Samba Clásica", p:3100, c:"Tenis", g:"dc", t:"5–11"},
+  {n:"Veja White Black", p:3900, c:"Tenis", g:"c", t:"7–11"}
 ];
 /* ================================================== */
 
@@ -177,37 +210,53 @@ const money = v => "L " + v.toLocaleString("es-HN");
 const wa = t => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const slug = s => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const GEN = {d:"Dama", c:"Caballero", dc:"Dama y caballero"};
+const PH = '<div class="ph"><b>JB</b><span>Foto próximamente</span></div>';
+const foto = p => p.img || (FOTOS ? FOTOS + slug(p.n) + ".webp" : "");
+const msg = p => `Hola, me interesa: ${p.n} (${money(p.p)}). ¿Está disponible? Mi talla es: `;
 
-let cat = "Todo", term = "";
+let cat = "Todo", gen = "Todos", term = "", shown = POR_PAGINA;
 const cats = ["Todo", ...new Set(PRODUCTOS.map(p => p.c))];
+const gens = ["Todos", "Dama", "Caballero"];
 
-function msg(p){ return `Hola, me interesa: ${p.n} (${money(p.p)}). ¿Está disponible? Mi talla es: `; }
-
-function render(){
-  const list = PRODUCTOS.filter(p => (cat === "Todo" || p.c === cat) && norm(p.n).includes(norm(term)));
-  $("#grid").innerHTML = list.map(p => `
-    <article class="card">
-      <a class="thumb" href="${wa(msg(p))}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
-        <img src="${p.img}" alt="${esc(p.n)}" loading="lazy" width="400" height="400" onerror="this.parentNode.innerHTML='<div class=ph>${esc(p.n[0])}</div>'">
-      </a>
-      <div class="info">
-        <div><div class="name">${esc(p.n)}</div><div class="cat">${esc(p.c)}</div></div>
-        <div class="price">${money(p.p)}</div>
-      </div>
-      <a class="link" href="${wa(msg(p))}" target="_blank" rel="noopener">Pedir por WhatsApp</a>
-    </article>`).join("");
-  $("#count").textContent = `${list.length} ${list.length === 1 ? "producto" : "productos"}`;
-  $("#empty").hidden = list.length > 0;
+function filtered(){
+  return PRODUCTOS.filter(p =>
+    (cat === "Todo" || p.c === cat) &&
+    (gen === "Todos" || !p.g || p.g.includes(gen === "Dama" ? "d" : "c")) &&
+    norm(p.n).includes(norm(term)));
 }
-
-$("#filters").innerHTML = cats.map(c => `<button type="button" aria-pressed="${c === cat}">${c}</button>`).join("");
-$("#filters").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  cat = b.textContent;
-  [...$("#filters").children].forEach(x => x.setAttribute("aria-pressed", x === b));
-  render();
-});
-$("#q").addEventListener("input", e => { term = e.target.value; render(); });
+function render(){
+  const all = filtered(), list = all.slice(0, shown);
+  $("#grid").innerHTML = list.map(p => {
+    const f = foto(p), meta = [GEN[p.g], p.t && `tallas ${p.t}`].filter(Boolean).join(" · ") || p.c;
+    return `<article class="card">
+      <a class="thumb" href="${wa(msg(p))}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        ${f ? `<img src="${f}" alt="${esc(p.n)}" loading="lazy" width="600" height="750" onerror="this.parentNode.innerHTML=PH">` : PH}
+      </a>
+      <div class="info"><div><div class="name">${esc(p.n)}</div><div class="cat">${esc(meta)}</div></div><div class="price">${money(p.p)}</div></div>
+      <a class="link" href="${wa(msg(p))}" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+    </article>`;
+  }).join("");
+  $("#count").textContent = all.length > list.length ? `Mostrando ${list.length} de ${all.length} productos` : `${all.length} ${all.length === 1 ? "producto" : "productos"}`;
+  $("#empty").hidden = all.length > 0;
+  const rest = all.length - list.length;
+  $("#more").hidden = rest <= 0;
+  $("#more").textContent = `Ver más productos (${rest})`;
+}
+function group(el, items, get, set){
+  el.innerHTML = items.map(x => `<button type="button" aria-pressed="${x === get()}">${x}</button>`).join("");
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    set(b.textContent); shown = POR_PAGINA;
+    [...el.children].forEach(x => x.setAttribute("aria-pressed", x === b));
+    render();
+  });
+}
+group($("#filters"), cats, () => cat, v => cat = v);
+group($("#gens"), gens, () => gen, v => gen = v);
+$("#q").addEventListener("input", e => { term = e.target.value; shown = POR_PAGINA; render(); });
+$("#more").addEventListener("click", () => { shown += POR_PAGINA; render(); });
 
 document.querySelectorAll("[data-wa]").forEach(a => { a.href = wa("Hola, quiero ver el catálogo de JB store."); a.target = "_blank"; a.rel = "noopener"; });
 $("#yr").textContent = new Date().getFullYear();
